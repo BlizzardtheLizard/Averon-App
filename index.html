@@ -1,0 +1,1195 @@
+<!-- Averon index.html source file -->
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Averon</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter & JetBrains Mono Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        surface: {
+                            950: '#09090b',
+                            900: '#121216',
+                            850: '#18181e',
+                            800: '#22222a',
+                            700: '#2e2e38',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121216;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2e2e38;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f4e;
+        }
+
+        /* Tab fade transition */
+        .tab-panel {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Calculator button press feedback */
+        .calc-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="bg-surface-950 text-zinc-100 min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-surface-950/80 backdrop-blur-md border-b border-zinc-800/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- Brand / Logo -->
+            <div class="flex items-center justify-between gap-3 w-full sm:w-auto">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-lg font-bold tracking-tight text-white">Averon</span>
+                        <p class="text-[11px] text-zinc-400 hidden sm:block">Calculator, VR Mods &amp; C AI</p>
+                    </div>
+                </div>
+
+                <button id="menu-toggle-btn" type="button" onclick="toggleNavMenu()" aria-expanded="true" aria-controls="main-nav"
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-900 hover:bg-surface-800 border border-zinc-800 text-xs font-medium text-zinc-300 hover:text-white transition">
+                    <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                    <span id="menu-toggle-label">Hide Menu</span>
+                </button>
+            </div>
+
+            <!-- Vertical Navigation Tabs -->
+            <nav id="main-nav" aria-label="Primary Tabs" class="flex flex-col w-full sm:w-56 gap-1.5 bg-surface-900/90 p-2 rounded-2xl border border-zinc-800/80">
+                <button id="tab-btn-calculator" type="button" onclick="switchTab('calculator')"
+                    class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition bg-indigo-600 text-white shadow-sm flex items-center gap-2.5">
+                    <span>🧮</span>
+                    <span>Calculator</span>
+                </button>
+                <button id="tab-btn-mods" type="button" onclick="switchTab('mods')"
+                    class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition text-zinc-400 hover:text-white hover:bg-surface-800/70 flex items-center gap-2.5">
+                    <span>🥽</span>
+                    <span>Mods</span>
+                </button>
+                <button id="tab-btn-community" type="button" onclick="switchTab('community')"
+                    class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition text-zinc-400 hover:text-white hover:bg-surface-800/70 flex items-center gap-2.5">
+                    <span>🌐</span>
+                    <span>Community Mods</span>
+                </button>
+                <button id="tab-btn-ai" type="button" onclick="switchTab('ai')"
+                    class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition text-zinc-400 hover:text-white hover:bg-surface-800/70 flex items-center gap-2.5">
+                    <span>✨</span>
+                    <span>C AI</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- =========================================================
+             TAB 1: CALCULATOR
+        ========================================================= -->
+        <section id="tab-calculator" class="tab-panel">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Calculator Keypad -->
+                <div class="lg:col-span-7 bg-surface-900 border border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+                    <!-- Display -->
+                    <div class="bg-surface-950 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 mb-5 text-right">
+                        <div id="calc-expression" class="font-mono text-sm sm:text-base text-zinc-400 min-h-[1.5rem] break-all">0</div>
+                        <div id="calc-result" class="font-mono text-3xl sm:text-5xl font-bold text-white mt-1 break-all">0</div>
+                    </div>
+
+                    <!-- Buttons Grid -->
+                    <div class="grid grid-cols-4 gap-2.5 sm:gap-3">
+                        <button type="button" onclick="calcClear()" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/25 font-semibold text-sm sm:text-base transition">C</button>
+                        <button type="button" onclick="calcBackspace()" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-surface-850 hover:bg-surface-800 text-zinc-200 border border-zinc-800 font-semibold text-sm sm:text-base transition">⌫</button>
+                        <button type="button" onclick="calcPercent()" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-surface-850 hover:bg-surface-800 text-zinc-200 border border-zinc-800 font-semibold text-sm sm:text-base transition">%</button>
+                        <button type="button" onclick="calcAppend('/')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/25 font-semibold text-lg transition">÷</button>
+
+                        <button type="button" onclick="calcAppend('7')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-surface-850 hover:bg-surface-800 text-white border border-zinc-800/80 font-mono text-lg font-medium transition">7</button>
+                        <button type="button" onclick="calcAppend('8')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-surface-850 hover:bg-surface-800 text-white border border-zinc-800/80 font-mono text-lg font-medium transition">8</button>
+                        <button type="button" onclick="calcAppend('9')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-surface-850 hover:bg-surface-800 text-white border border-zinc-800/80 font-mono text-lg font-medium transition">9</button>
+                        <button type="button" onclick="calcAppend('*')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/25 font-semibold text-lg transition">×</button>
+
+                        <button type="button" onclick="calcAppend('4')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-surface-850 hover:bg-surface-800 text-white border border-zinc-800/80 font-mono text-lg font-medium transition">4</button>
+                        <button type="button" onclick="calcAppend('5')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-surface-850 hover:bg-surface-800 text-white border border-zinc-800/80 font-mono text-lg font-medium transition">5</button>
+                        <button type="button" onclick="calcAppend('6')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-surface-850 hover:bg-surface-800 text-white border border-zinc-800/80 font-mono text-lg font-medium transition">6</button>
+                        <button type="button" onclick="calcAppend('-')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/25 font-semibold text-lg transition">−</button>
+
+                        <button type="button" onclick="calcAppend('1')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-surface-850 hover:bg-surface-800 text-white border border-zinc-800/80 font-mono text-lg font-medium transition">1</button>
+                        <button type="button" onclick="calcAppend('2')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-surface-850 hover:bg-surface-800 text-white border border-zinc-800/80 font-mono text-lg font-medium transition">2</button>
+                        <button type="button" onclick="calcAppend('3')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-surface-850 hover:bg-surface-800 text-white border border-zinc-800/80 font-mono text-lg font-medium transition">3</button>
+                        <button type="button" onclick="calcAppend('+')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/25 font-semibold text-lg transition">+</button>
+
+                        <button type="button" onclick="calcAppend('(')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-surface-850 hover:bg-surface-800 text-zinc-300 border border-zinc-800/80 font-mono text-base font-medium transition">(</button>
+                        <button type="button" onclick="calcAppend(')')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-surface-850 hover:bg-surface-800 text-zinc-300 border border-zinc-800/80 font-mono text-base font-medium transition">)</button>
+                        <button type="button" onclick="calcAppend('0')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-surface-850 hover:bg-surface-800 text-white border border-zinc-800/80 font-mono text-lg font-medium transition">0</button>
+                        <button type="button" onclick="calcAppend('.')" class="calc-btn py-3.5 sm:py-4 rounded-xl bg-surface-850 hover:bg-surface-800 text-white border border-zinc-800/80 font-mono text-lg font-medium transition">.</button>
+
+                        <button type="button" onclick="calcEquals()" class="calc-btn col-span-4 py-3.5 sm:py-4 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-bold text-lg shadow-lg shadow-indigo-500/20 transition">=</button>
+                    </div>
+                </div>
+
+                <!-- History Sidebar -->
+                <div class="lg:col-span-5 bg-surface-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wider">History</h2>
+                        <button type="button" onclick="clearHistory()" class="text-xs text-zinc-400 hover:text-rose-400 transition">Clear</button>
+                    </div>
+                    <div id="calc-history-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 2: OFFICIAL MODS (OWNER-CURATED ONLY)
+        ========================================================= -->
+        <section id="tab-mods" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-900 border border-zinc-800 rounded-2xl p-5">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/25 text-indigo-300 text-xs font-semibold mb-2">
+                        <span>🔒</span>
+                        <span>Owner Curated</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-white">Official VR Mod APKs</h1>
+                    <p class="text-sm text-zinc-400 mt-1">Curated APK builds added directly by the Averon owner.</p>
+                </div>
+            </div>
+
+            <!-- Search & Category Filters -->
+            <div class="flex flex-col md:flex-row gap-3">
+                <input id="mod-search" type="search" oninput="renderMods()" placeholder="Search official mods..."
+                    class="flex-1 px-4 py-2.5 rounded-xl bg-surface-900 border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500">
+                <div id="category-filters" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+
+            <!-- Official Mods Grid -->
+            <div id="mods-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+            <!-- Official Mods Empty State -->
+            <div id="mods-empty" class="hidden bg-surface-900 border border-zinc-800 rounded-2xl p-10 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-surface-850 border border-zinc-700/70 flex items-center justify-center mx-auto mb-3 text-xl">🥽</div>
+                <h3 id="mods-empty-title" class="text-base font-bold text-white">No official mods yet</h3>
+                <p id="mods-empty-desc" class="text-sm text-zinc-400 mt-1 max-w-md mx-auto"></p>
+                <button id="mods-reset-btn" type="button" onclick="resetModFilters()"
+                    class="hidden mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-surface-800 hover:bg-surface-700 text-zinc-200 transition">
+                    Reset Filters
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 3: COMMUNITY MODS (PUBLIC UPLOADS)
+        ========================================================= -->
+        <section id="tab-community" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-900 border border-zinc-800 rounded-2xl p-5">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-white">Community Mods</h1>
+                    <p class="text-sm text-zinc-400 mt-1">Browse and share VR mod APKs uploaded by community members.</p>
+                </div>
+                <button type="button" onclick="openCommunityModal()"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/20 transition shrink-0">
+                    <span>+</span>
+                    <span>Upload Community Mod</span>
+                </button>
+            </div>
+
+            <!-- Safety Notice -->
+            <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200/90">
+                <strong>Safety Reminder:</strong> Community uploads are unverified. Only install APK files from sources you trust.
+            </div>
+
+            <!-- Search & Category Filters -->
+            <div class="flex flex-col md:flex-row gap-3">
+                <input id="community-search" type="search" oninput="renderCommunityMods()" placeholder="Search community mods by title, game, or author..."
+                    class="flex-1 px-4 py-2.5 rounded-xl bg-surface-900 border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500">
+                <div id="community-category-filters" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+
+            <!-- Community Mods Grid -->
+            <div id="community-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+            <!-- Community Empty State -->
+            <div id="community-empty" class="hidden bg-surface-900 border border-zinc-800 rounded-2xl p-10 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-surface-850 border border-zinc-700/70 flex items-center justify-center mx-auto mb-3 text-xl">🌐</div>
+                <h3 id="community-empty-title" class="text-base font-bold text-white">No community mods yet</h3>
+                <p id="community-empty-desc" class="text-sm text-zinc-400 mt-1 max-w-md mx-auto"></p>
+                <div class="mt-4 flex items-center justify-center gap-2.5">
+                    <button type="button" onclick="openCommunityModal()"
+                        class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+                        Upload Mod
+                    </button>
+                    <button id="community-reset-btn" type="button" onclick="resetCommunityFilters()"
+                        class="hidden px-4 py-2 rounded-xl text-xs font-semibold bg-surface-800 hover:bg-surface-700 text-zinc-200 transition">
+                        Reset Filters
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 4: C AI
+        ========================================================= -->
+        <section id="tab-ai" class="tab-panel hidden">
+            <div class="bg-surface-900 border border-zinc-800 rounded-2xl flex flex-col h-[72vh] min-h-[480px] shadow-xl overflow-hidden">
+                <!-- AI Header -->
+                <div class="px-4 sm:px-6 py-3.5 bg-surface-850/80 border-b border-zinc-800 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center text-sm font-bold text-white">C</span>
+                        <div>
+                            <h1 class="text-sm sm:text-base font-bold text-white">C AI Assistant</h1>
+                            <p class="text-[11px] text-zinc-400">Coding help, debugging &amp; Q&amp;A</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="clearAIChat()"
+                        class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-surface-800 border border-zinc-700/60 transition">
+                        Clear Chat
+                    </button>
+                </div>
+
+                <!-- Messages Feed -->
+                <div id="ai-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4"></div>
+
+                <!-- Composer -->
+                <form id="ai-form" onsubmit="handleAISubmit(event)" class="p-3 sm:p-4 bg-surface-950/70 border-t border-zinc-800 flex items-end gap-2.5">
+                    <textarea id="ai-input" rows="1" oninput="autoResizeAIInput(this)" onkeydown="handleAIKeydown(event)"
+                        placeholder="Ask C AI a question or paste code to debug..."
+                        class="flex-1 px-3.5 py-2.5 rounded-xl bg-surface-900 border border-zinc-800 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500 resize-none max-h-36"></textarea>
+                    <button id="ai-send-btn" type="submit"
+                        class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white transition shrink-0">
+                        Send
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Upload Community Mod Modal -->
+    <div id="community-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="bg-surface-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-white">Upload Community Mod</h2>
+                <button type="button" onclick="closeCommunityModal()" class="text-zinc-400 hover:text-white text-lg leading-none">✕</button>
+            </div>
+
+            <form id="community-form" onsubmit="handleAddCommunityMod(event)" class="space-y-3.5">
+                <div>
+                    <label for="comm-title" class="block text-xs font-medium text-zinc-400 mb-1.5">Mod Title *</label>
+                    <input id="comm-title" type="text" required placeholder="e.g., Smooth Locomotion Patch"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="comm-version" class="block text-xs font-medium text-zinc-400 mb-1.5">Version *</label>
+                        <input id="comm-version" type="text" required placeholder="e.g., v1.0.0"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label for="comm-category" class="block text-xs font-medium text-zinc-400 mb-1.5">Category *</label>
+                        <select id="comm-category" required
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            <option value="Performance">Performance</option>
+                            <option value="Visuals">Visuals</option>
+                            <option value="Gameplay">Gameplay</option>
+                            <option value="Utilities">Utilities</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="comm-game" class="block text-xs font-medium text-zinc-400 mb-1.5">VR Game / App *</label>
+                        <input id="comm-game" type="text" required placeholder="e.g., Gorilla Tag"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label for="comm-author" class="block text-xs font-medium text-zinc-400 mb-1.5">Your Name / Handle *</label>
+                        <input id="comm-author" type="text" required placeholder="e.g., AlexVR"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Choose APK File (Files App)</label>
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <label for="comm-apk-file"
+                            class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-850 hover:bg-surface-800 border border-zinc-700 text-xs font-semibold text-indigo-300 transition">
+                            <span>📂</span>
+                            <span>Browse Files for .APK</span>
+                        </label>
+                        <input id="comm-apk-file" type="file" accept=".apk,application/vnd.android.package-archive" onchange="handleApkFileSelect(event)" class="hidden">
+                        <span id="comm-apk-filename" class="text-xs text-zinc-400 truncate max-w-[220px]">No file selected</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="comm-url" class="block text-xs font-medium text-zinc-400 mb-1.5">APK Download URL (Optional if file selected)</label>
+                    <input id="comm-url" type="url" placeholder="https://example.com/mod.apk"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div>
+                    <label for="comm-description" class="block text-xs font-medium text-zinc-400 mb-1.5">Description *</label>
+                    <textarea id="comm-description" rows="3" required placeholder="Describe what this mod does and how to install it..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeCommunityModal()"
+                        class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-surface-800 transition">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/20 transition">
+                        Submit Mod
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Subtle Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-surface-800 border border-zinc-700 text-sm text-zinc-100 shadow-2xl translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
+    </div>
+
+    <script>
+        /* =========================================================
+           1. TAB NAVIGATION
+        ========================================================= */
+        let activeTab = 'calculator';
+
+        function toggleNavMenu() {
+            const nav = document.getElementById('main-nav');
+            const label = document.getElementById('menu-toggle-label');
+            const btn = document.getElementById('menu-toggle-btn');
+            const isHidden = nav.classList.toggle('hidden');
+            label.textContent = isHidden ? 'Show Menu' : 'Hide Menu';
+            btn.setAttribute('aria-expanded', String(!isHidden));
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            const tabs = ['calculator', 'mods', 'community', 'ai'];
+            const activeClasses = ['bg-indigo-600', 'text-white', 'shadow-sm'];
+            const inactiveClasses = ['text-zinc-400', 'hover:text-white'];
+
+            tabs.forEach(t => {
+                const section = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (!section || !btn) return;
+                if (t === tab) {
+                    section.classList.remove('hidden');
+                    btn.classList.add(...activeClasses);
+                    btn.classList.remove(...inactiveClasses);
+                } else {
+                    section.classList.add('hidden');
+                    btn.classList.remove(...activeClasses);
+                    btn.classList.add(...inactiveClasses);
+                }
+            });
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2400);
+        }
+
+        /* =========================================================
+           2. CALCULATOR LOGIC
+        ========================================================= */
+        const CALC_HISTORY_KEY = 'uvr_calc_history_v1';
+        let calcExpression = '';
+        let calcResult = '0';
+        let justEvaluated = false;
+
+        function loadHistory() {
+            try {
+                return JSON.parse(localStorage.getItem(CALC_HISTORY_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveHistory(items) {
+            try {
+                localStorage.setItem(CALC_HISTORY_KEY, JSON.stringify(items.slice(0, 25)));
+            } catch (err) {
+                console.error('Could not save history:', err);
+            }
+        }
+
+        function updateCalcDisplay() {
+            const exprEl = document.getElementById('calc-expression');
+            const resEl = document.getElementById('calc-result');
+            if (!exprEl || !resEl) return;
+            exprEl.textContent = calcExpression ? formatDisplayExpr(calcExpression) : '0';
+            resEl.textContent = calcResult;
+        }
+
+        function formatDisplayExpr(expr) {
+            return expr.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');
+        }
+
+        function safeEvaluate(expr) {
+            if (!/^[0-9+\-*/().\s]+$/.test(expr)) {
+                throw new Error('Invalid characters');
+            }
+            const fn = new Function(`"use strict"; return (${expr});`);
+            const value = fn();
+            if (typeof value !== 'number' || !Number.isFinite(value)) {
+                throw new Error('Math error');
+            }
+            return Number(value.toPrecision(12)).toString();
+        }
+
+        function calcAppend(token) {
+            const isOperator = ['+', '-', '*', '/'].includes(token);
+            if (justEvaluated) {
+                if (isOperator) {
+                    calcExpression = calcResult + token;
+                } else {
+                    calcExpression = token;
+                }
+                justEvaluated = false;
+            } else {
+                calcExpression += token;
+            }
+            tryPreview();
+            updateCalcDisplay();
+        }
+
+        function tryPreview() {
+            if (!calcExpression) {
+                calcResult = '0';
+                return;
+            }
+            try {
+                calcResult = safeEvaluate(calcExpression);
+            } catch {
+                // Keep previous preview while typing an incomplete expression
+            }
+        }
+
+        function calcPercent() {
+            if (!calcExpression) return;
+            try {
+                const evaluated = Number(safeEvaluate(calcExpression));
+                const percentValue = Number((evaluated / 100).toPrecision(12)).toString();
+                calcExpression = percentValue;
+                calcResult = percentValue;
+                updateCalcDisplay();
+            } catch {
+                calcResult = 'Error';
+                updateCalcDisplay();
+            }
+        }
+
+        function calcClear() {
+            calcExpression = '';
+            calcResult = '0';
+            justEvaluated = false;
+            updateCalcDisplay();
+        }
+
+        function calcBackspace() {
+            if (justEvaluated) {
+                calcClear();
+                return;
+            }
+            calcExpression = calcExpression.slice(0, -1);
+            if (!calcExpression) {
+                calcResult = '0';
+            } else {
+                tryPreview();
+            }
+            updateCalcDisplay();
+        }
+
+        function calcEquals() {
+            if (!calcExpression) return;
+            try {
+                const finalResult = safeEvaluate(calcExpression);
+                const history = loadHistory();
+                history.unshift({
+                    expr: calcExpression,
+                    result: finalResult,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                });
+                saveHistory(history);
+                calcResult = finalResult;
+                justEvaluated = true;
+                updateCalcDisplay();
+                renderHistory();
+            } catch {
+                calcResult = 'Error';
+                justEvaluated = true;
+                updateCalcDisplay();
+            }
+        }
+
+        function clearHistory() {
+            localStorage.removeItem(CALC_HISTORY_KEY);
+            renderHistory();
+            showToast('Calculation history cleared');
+        }
+
+        function loadFromHistory(expr, result) {
+            calcExpression = expr;
+            calcResult = result;
+            justEvaluated = false;
+            updateCalcDisplay();
+        }
+
+        function renderHistory() {
+            const listEl = document.getElementById('calc-history-list');
+            if (!listEl) return;
+            const history = loadHistory();
+            if (!history.length) {
+                listEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-8">No calculations yet.<br>Results will be saved here automatically.</p>`;
+                return;
+            }
+            listEl.innerHTML = history.map(item => `
+                <button onclick="loadFromHistory('${item.expr.replace(/'/g, "\\'")}', '${item.result}')"
+                    class="w-full text-right p-3 rounded-xl bg-surface-950/70 hover:bg-surface-800 border border-zinc-800/80 transition group">
+                    <div class="font-mono text-xs text-zinc-400 truncate">${formatDisplayExpr(item.expr)}</div>
+                    <div class="flex items-center justify-between mt-1">
+                        <span class="text-[10px] text-zinc-600 group-hover:text-zinc-400">${item.time}</span>
+                        <span class="font-mono text-sm font-semibold text-indigo-300">= ${item.result}</span>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (activeTab !== 'calculator') return;
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+            if (/^[0-9+\-*/().]$/.test(e.key)) {
+                e.preventDefault();
+                calcAppend(e.key);
+            } else if (e.key === 'Enter' || e.key === '=') {
+                e.preventDefault();
+                calcEquals();
+            } else if (e.key === 'Backspace') {
+                e.preventDefault();
+                calcBackspace();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                calcClear();
+            } else if (e.key === '%') {
+                e.preventDefault();
+                calcPercent();
+            }
+        });
+
+        /* =========================================================
+           3. OFFICIAL MODS TAB (OWNER-CURATED ONLY)
+        ========================================================= */
+        const OFFICIAL_MODS = [];
+        const MOD_CATEGORIES = ['All', 'Performance', 'Visuals', 'Gameplay', 'Utilities'];
+        let activeCategory = 'All';
+
+        function renderCategoryFilters() {
+            const container = document.getElementById('category-filters');
+            if (!container) return;
+            container.innerHTML = MOD_CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat;
+                return `
+                    <button onclick="setModCategory('${cat}')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+                            isActive
+                                ? 'bg-indigo-600/20 border-indigo-500/40 text-indigo-300'
+                                : 'bg-surface-900 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+                        }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setModCategory(cat) {
+            activeCategory = cat;
+            renderCategoryFilters();
+            renderMods();
+        }
+
+        function resetModFilters() {
+            document.getElementById('mod-search').value = '';
+            activeCategory = 'All';
+            renderCategoryFilters();
+            renderMods();
+        }
+
+        function getCategoryBadgeStyle(category) {
+            const styles = {
+                Performance: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25',
+                Visuals: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/25',
+                Gameplay: 'bg-violet-500/15 text-violet-300 border-violet-500/25',
+                Utilities: 'bg-amber-500/15 text-amber-300 border-amber-500/25',
+            };
+            return styles[category] || 'bg-zinc-500/15 text-zinc-300 border-zinc-500/25';
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function renderMods() {
+            const grid = document.getElementById('mods-grid');
+            const emptyState = document.getElementById('mods-empty');
+            const searchEl = document.getElementById('mod-search');
+            if (!grid || !emptyState || !searchEl) return;
+            const query = searchEl.value.trim().toLowerCase();
+            const filtered = OFFICIAL_MODS.filter(mod => {
+                const matchesCategory = activeCategory === 'All' || mod.category === activeCategory;
+                const matchesQuery =
+                    !query ||
+                    mod.name.toLowerCase().includes(query) ||
+                    mod.description.toLowerCase().includes(query) ||
+                    (mod.platform || '').toLowerCase().includes(query);
+                return matchesCategory && matchesQuery;
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                const titleEl = document.getElementById('mods-empty-title');
+                const descEl = document.getElementById('mods-empty-desc');
+                const resetBtn = document.getElementById('mods-reset-btn');
+
+                if (OFFICIAL_MODS.length === 0) {
+                    titleEl.textContent = 'No official mods yet';
+                    descEl.innerHTML = `Only the Averon owner can upload official VR mod APKs here directly from chat/code. Want to share your own mod? Head over to the <button onclick="switchTab('community')" class="text-indigo-400 hover:underline font-medium">Community Mods</button> tab.`;
+                    resetBtn.classList.add('hidden');
+                } else {
+                    titleEl.textContent = 'No matching official mods';
+                    descEl.textContent = 'Try adjusting your search query or category filter.';
+                    resetBtn.classList.remove('hidden');
+                }
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(mod => `
+                <article class="bg-surface-900 border border-zinc-800 hover:border-zinc-700 rounded-2xl p-5 flex flex-col justify-between transition shadow-lg">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 text-[11px] font-medium rounded-md border ${getCategoryBadgeStyle(mod.category)}">
+                                    ${escapeHTML(mod.category)}
+                                </span>
+                                <span class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-surface-800 text-zinc-300 border border-zinc-700/60">
+                                    ${escapeHTML(mod.version)}
+                                </span>
+                                <span class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">Official</span>
+                            </div>
+                        </div>
+                        <h3 class="text-base font-bold text-white leading-snug">${escapeHTML(mod.name)}</h3>
+                        <p class="text-xs text-indigo-300/90 mt-1">${escapeHTML(mod.platform || 'Standalone VR')}</p>
+                        <p class="text-sm text-zinc-400 mt-3 leading-relaxed">${escapeHTML(mod.description)}</p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-zinc-800/80 flex items-center justify-between gap-3">
+                        <span class="text-xs font-mono text-zinc-400">${escapeHTML(mod.size || '')}</span>
+                        <a href="${escapeHTML(mod.url)}" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-sm">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Download APK
+                        </a>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        /* =========================================================
+           4. COMMUNITY MODS TAB (PUBLIC UPLOADS)
+        ========================================================= */
+        const COMMUNITY_STORAGE_KEY = 'averon_community_mods_v1';
+        let activeCommunityCategory = 'All';
+        let selectedApkFile = null;
+        const sessionApkUrls = {};
+
+        function loadCommunityMods() {
+            try {
+                return JSON.parse(localStorage.getItem(COMMUNITY_STORAGE_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveCommunityMods(mods) {
+            try {
+                localStorage.setItem(COMMUNITY_STORAGE_KEY, JSON.stringify(mods));
+            } catch (err) {
+                console.error('Could not save community mods:', err);
+            }
+        }
+
+        function renderCommunityFilters() {
+            const container = document.getElementById('community-category-filters');
+            if (!container) return;
+            container.innerHTML = MOD_CATEGORIES.map(cat => {
+                const isActive = activeCommunityCategory === cat;
+                return `
+                    <button onclick="setCommunityCategory('${cat}')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+                            isActive
+                                ? 'bg-indigo-600/20 border-indigo-500/40 text-indigo-300'
+                                : 'bg-surface-900 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+                        }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setCommunityCategory(cat) {
+            activeCommunityCategory = cat;
+            renderCommunityFilters();
+            renderCommunityMods();
+        }
+
+        function resetCommunityFilters() {
+            document.getElementById('community-search').value = '';
+            activeCommunityCategory = 'All';
+            renderCommunityFilters();
+            renderCommunityMods();
+        }
+
+        function renderCommunityMods() {
+            const grid = document.getElementById('community-grid');
+            const emptyState = document.getElementById('community-empty');
+            const searchEl = document.getElementById('community-search');
+            if (!grid || !emptyState || !searchEl) return;
+            const query = searchEl.value.trim().toLowerCase();
+            const mods = loadCommunityMods();
+            const filtered = mods.filter(mod => {
+                const matchesCategory = activeCommunityCategory === 'All' || mod.category === activeCommunityCategory;
+                const matchesQuery =
+                    !query ||
+                    mod.title.toLowerCase().includes(query) ||
+                    mod.game.toLowerCase().includes(query) ||
+                    mod.author.toLowerCase().includes(query) ||
+                    mod.description.toLowerCase().includes(query);
+                return matchesCategory && matchesQuery;
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                const titleEl = document.getElementById('community-empty-title');
+                const descEl = document.getElementById('community-empty-desc');
+                const resetBtn = document.getElementById('community-reset-btn');
+
+                if (mods.length === 0) {
+                    titleEl.textContent = 'No community mods yet';
+                    descEl.textContent = 'Be the first to share a VR mod APK with the community.';
+                    resetBtn.classList.add('hidden');
+                } else {
+                    titleEl.textContent = 'No matching community mods';
+                    descEl.textContent = 'Try adjusting your search query or category filter.';
+                    resetBtn.classList.remove('hidden');
+                }
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(mod => `
+                <article class="bg-surface-900 border border-zinc-800 hover:border-zinc-700 rounded-2xl p-5 flex flex-col justify-between transition shadow-lg">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 text-[11px] font-medium rounded-md border ${getCategoryBadgeStyle(mod.category)}">
+                                    ${escapeHTML(mod.category)}
+                                </span>
+                                <span class="px-2 py-0.5 text-[11px] font-mono rounded-md bg-surface-800 text-zinc-300 border border-zinc-700/60">
+                                    ${escapeHTML(mod.version)}
+                                </span>
+                            </div>
+                            <button onclick="deleteCommunityMod('${mod.id}')" title="Remove mod"
+                                class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0" aria-label="Delete community mod">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <h3 class="text-base font-bold text-white leading-snug">${escapeHTML(mod.title)}</h3>
+                        <p class="text-xs text-cyan-300/90 mt-1">${escapeHTML(mod.game)} <span class="text-zinc-500">• by</span> ${escapeHTML(mod.author)}</p>
+                        <p class="text-sm text-zinc-400 mt-3 leading-relaxed">${escapeHTML(mod.description)}</p>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-zinc-800/80 flex items-center justify-between gap-3">
+                        <span class="text-[11px] text-rose-300/80 font-medium">Unverified</span>
+                        <a href="${escapeHTML(mod.url)}" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-sm">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Download APK
+                        </a>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function openCommunityModal() {
+            const modal = document.getElementById('community-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function handleApkFileSelect(event) {
+            const file = event.target.files?.[0] || null;
+            selectedApkFile = file;
+            const label = document.getElementById('comm-apk-filename');
+            if (!file) {
+                label.textContent = 'No file selected';
+                return;
+            }
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+            label.textContent = `${file.name} (${sizeMB} MB)`;
+            const titleInput = document.getElementById('comm-title');
+            if (!titleInput.value.trim()) {
+                titleInput.value = file.name.replace(/\.apk$/i, '');
+            }
+        }
+
+        function closeCommunityModal() {
+            const modal = document.getElementById('community-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('community-form').reset();
+            selectedApkFile = null;
+            const fileLabel = document.getElementById('comm-apk-filename');
+            if (fileLabel) fileLabel.textContent = 'No file selected';
+        }
+
+        function handleAddCommunityMod(event) {
+            event.preventDefault();
+            const urlInput = document.getElementById('comm-url').value.trim();
+            if (!selectedApkFile && !urlInput) {
+                showToast('Please choose an APK file or enter a download URL');
+                return;
+            }
+
+            const id = 'cmod-' + Date.now();
+            let finalUrl = urlInput;
+            if (selectedApkFile) {
+                const blobUrl = URL.createObjectURL(selectedApkFile);
+                sessionApkUrls[id] = blobUrl;
+                if (!finalUrl) {
+                    finalUrl = blobUrl;
+                }
+            }
+
+            const newMod = {
+                id,
+                title: document.getElementById('comm-title').value.trim(),
+                version: document.getElementById('comm-version').value.trim(),
+                category: document.getElementById('comm-category').value,
+                game: document.getElementById('comm-game').value.trim(),
+                author: document.getElementById('comm-author').value.trim(),
+                url: finalUrl,
+                fileName: selectedApkFile ? selectedApkFile.name : '',
+                description: document.getElementById('comm-description').value.trim()
+            };
+
+            const mods = loadCommunityMods();
+            mods.unshift(newMod);
+            saveCommunityMods(mods);
+            closeCommunityModal();
+            renderCommunityMods();
+            showToast(`Submitted "${newMod.title}" to Community Mods`);
+        }
+
+        function deleteCommunityMod(id) {
+            const mods = loadCommunityMods().filter(m => m.id !== id);
+            saveCommunityMods(mods);
+            renderCommunityMods();
+            showToast('Community mod removed');
+        }
+
+        const communityModalEl = document.getElementById('community-modal');
+        if (communityModalEl) {
+            communityModalEl.addEventListener('click', (e) => {
+                if (e.target.id === 'community-modal') closeCommunityModal();
+            });
+        }
+
+        /* =========================================================
+           5. C AI CHAT (GEMINI API)
+        ========================================================= */
+        let aiChatHistory = [];
+        let isAILoading = false;
+        const AI_STARTER_PROMPTS = [
+            'Help me write a Python script',
+            'Explain how loops work',
+            'Debug my JavaScript'
+        ];
+        const AI_SYSTEM_PROMPT = 'You are C AI, a helpful, concise, and friendly coding assistant inside Averon. Answer questions clearly, help users write and debug code, explain programming concepts step-by-step, and always wrap code snippets in markdown fenced code blocks (```language ... ```).';
+
+        function autoResizeAIInput(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 144) + 'px';
+        }
+
+        function handleAIKeydown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (!isAILoading) {
+                    document.getElementById('ai-form').requestSubmit();
+                }
+            }
+        }
+
+        function sendStarterPrompt(text) {
+            const input = document.getElementById('ai-input');
+            input.value = text;
+            autoResizeAIInput(input);
+            document.getElementById('ai-form').requestSubmit();
+        }
+
+        function clearAIChat() {
+            aiChatHistory = [];
+            renderAIMessages();
+            showToast('C AI chat cleared');
+        }
+
+        function copyCodeBlock(btn) {
+            const codeEl = btn.closest('.code-block-wrapper').querySelector('code');
+            const text = codeEl.textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                btn.textContent = 'Copied!';
+                setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+            } catch {
+                showToast('Could not copy code');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function formatAIMessage(text) {
+            const parts = text.split(/(```[\s\S]*?```)/g);
+            return parts.map(part => {
+                if (part.startsWith('```') && part.endsWith('```')) {
+                    const inner = part.slice(3, -3);
+                    const firstNewline = inner.indexOf('\n');
+                    let lang = 'code';
+                    let code = inner;
+                    if (firstNewline !== -1) {
+                        const possibleLang = inner.slice(0, firstNewline).trim();
+                        if (/^[a-zA-Z0-9_+-]+$/.test(possibleLang)) {
+                            lang = possibleLang;
+                            code = inner.slice(firstNewline + 1);
+                        }
+                    }
+                    return `
+                        <div class="code-block-wrapper my-3 rounded-xl overflow-hidden border border-zinc-700/80 bg-surface-950">
+                            <div class="flex items-center justify-between px-3.5 py-1.5 bg-surface-850 border-b border-zinc-800">
+                                <span class="text-[11px] font-mono text-zinc-400 uppercase">${escapeHTML(lang)}</span>
+                                <button type="button" onclick="copyCodeBlock(this)" class="text-[11px] font-medium text-indigo-300 hover:text-indigo-200 px-2 py-0.5 rounded bg-indigo-500/10 hover:bg-indigo-500/20 transition">Copy</button>
+                            </div>
+                            <pre class="p-3.5 overflow-x-auto text-xs sm:text-sm font-mono text-zinc-100 leading-relaxed"><code>${escapeHTML(code.trimEnd())}</code></pre>
+                        </div>
+                    `;
+                }
+                let safe = escapeHTML(part);
+                safe = safe.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-surface-950 border border-zinc-800 font-mono text-xs text-cyan-300">$1</code>');
+                safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-white">$1</strong>');
+                safe = safe.replace(/\n/g, '<br>');
+                return `<span>${safe}</span>`;
+            }).join('');
+        }
+
+        function renderAIMessages() {
+            const container = document.getElementById('ai-messages');
+            if (!container) return;
+            if (aiChatHistory.length === 0 && !isAILoading) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-10 px-4">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-cyan-400/20 border border-indigo-500/30 flex items-center justify-center text-indigo-300 mb-4">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-bold text-white">Hey! I'm C AI</h3>
+                        <p class="text-sm text-zinc-400 mt-1 max-w-md">Ask me anything about coding, debugging, VR modding concepts, or learning something new.</p>
+                        <div class="flex flex-wrap items-center justify-center gap-2 mt-6">
+                            ${AI_STARTER_PROMPTS.map(prompt => `
+                                <button type="button" onclick="sendStarterPrompt('${prompt.replace(/'/g, "\\'")}')"
+                                    class="px-3.5 py-2 rounded-xl bg-surface-850 hover:bg-surface-800 border border-zinc-700/70 text-xs sm:text-sm text-zinc-200 transition">
+                                    ${escapeHTML(prompt)}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const bubbles = aiChatHistory.map(msg => {
+                const isUser = msg.role === 'user';
+                if (isUser) {
+                    return `
+                        <div class="flex justify-end">
+                            <div class="max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-2xl rounded-tr-sm bg-indigo-600 text-white text-sm leading-relaxed shadow-md">
+                                ${escapeHTML(msg.text).replace(/\n/g, '<br>')}
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex justify-start">
+                        <div class="max-w-[92%] sm:max-w-[82%] px-4 py-3 rounded-2xl rounded-tl-sm bg-surface-850 border border-zinc-800 text-zinc-200 text-sm leading-relaxed shadow-md">
+                            ${formatAIMessage(msg.text)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const typingHTML = isAILoading ? `
+                <div class="flex justify-start">
+                    <div class="px-4 py-3 rounded-2xl rounded-tl-sm bg-surface-850 border border-zinc-800 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-indigo-400 animate-bounce"></span>
+                        <span class="w-2 h-2 rounded-full bg-indigo-400 animate-bounce" style="animation-delay: 0.15s"></span>
+                        <span class="w-2 h-2 rounded-full bg-indigo-400 animate-bounce" style="animation-delay: 0.3s"></span>
+                    </div>
+                </div>
+            ` : '';
+
+            container.innerHTML = bubbles + typingHTML;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function callGeminiWithRetry(payload, retries = 3) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            for (let attempt = 0; attempt < retries; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.status === 429 && attempt < retries - 1) {
+                        await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 1000));
+                        continue;
+                    }
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (attempt === retries - 1) throw err;
+                    await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 1000));
+                }
+            }
+        }
+
+        async function handleAISubmit(event) {
+            event.preventDefault();
+            if (isAILoading) return;
+
+            const input = document.getElementById('ai-input');
+            const sendBtn = document.getElementById('ai-send-btn');
+            const prompt = input.value.trim();
+            if (!prompt) return;
+
+            input.value = '';
+            input.style.height = 'auto';
+            aiChatHistory.push({ role: 'user', text: prompt });
+            isAILoading = true;
+            sendBtn.disabled = true;
+            renderAIMessages();
+
+            try {
+                const payload = {
+                    contents: aiChatHistory.map(m => ({
+                        role: m.role === 'user' ? 'user' : 'model',
+                        parts: [{ text: m.text }]
+                    })),
+                    systemInstruction: {
+                        parts: [{ text: AI_SYSTEM_PROMPT }]
+                    }
+                };
+                const result = await callGeminiWithRetry(payload);
+                const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text || 'Sorry, I could not generate a response right now.';
+                aiChatHistory.push({ role: 'model', text: replyText });
+            } catch (err) {
+                aiChatHistory.push({ role: 'model', text: 'Something went wrong while contacting C AI. Please try again in a moment.' });
+            } finally {
+                isAILoading = false;
+                sendBtn.disabled = false;
+                renderAIMessages();
+                input.focus();
+            }
+        }
+
+        /* =========================================================
+           INITIALIZATION
+        ========================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            updateCalcDisplay();
+            renderHistory();
+            renderCategoryFilters();
+            renderMods();
+            renderCommunityFilters();
+            renderCommunityMods();
+            renderAIMessages();
+        });
+    </script>
+</body>
+</html>
